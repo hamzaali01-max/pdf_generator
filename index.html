@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple PDF Generator - 3D Experience</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cursor-color: 102, 126, 234;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0e27;
+      color: white;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    /* Custom Cursor */
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: rgba(var(--cursor-color), 1);
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s;
+    }
+    .cursor-ring {
+      width: 40px;
+      height: 40px;
+      border: 2px solid rgba(var(--cursor-color), 0.5);
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.3s, height 0.3s, border-color 0.3s;
+    }
+
+    /* Mesh Gradient Background */
+    .bg-mesh {
+      background: 
+        radial-gradient(circle at 0% 0%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 100% 100%, rgba(118, 75, 162, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(15, 15, 46, 1) 0%, rgba(10, 14, 39, 1) 100%);
+      min-height: 100vh;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0a0e27; }
+    ::-webkit-scrollbar-thumb { 
+      background: linear-gradient(to bottom, #667eea, #764ba2); 
+      border-radius: 10px;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-cascade > * {
+      opacity: 0;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-cascade > *:nth-child(1) { animation-delay: 0.1s; }
+    .animate-cascade > *:nth-child(2) { animation-delay: 0.2s; }
+    .animate-cascade > *:nth-child(3) { animation-delay: 0.3s; }
+    .animate-cascade > *:nth-child(4) { animation-delay: 0.4s; }
+    .animate-cascade > *:nth-child(5) { animation-delay: 0.5s; }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(30, 30, 48, 0.6);
+      backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .paper-container {
+      perspective: 2000px;
+    }
+    .paper {
+      background: #ffffff;
+      color: #333;
+      transform: rotateY(-5deg) rotateX(2deg);
+      box-shadow: -20px 20px 60px rgba(0, 0, 0, 0.6);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .paper:hover {
+      transform: rotateY(0deg) rotateX(0deg);
+    }
+
+    /* Custom Input States */
+    input:focus + label, textarea:focus + label {
+      color: #667eea;
+      transform: translateY(-2px) scale(0.95);
+    }
+
+    .btn-3d {
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-3d:hover {
+      transform: translateY(-4px) translateZ(10px);
+      box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+    }
+  </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-mesh">
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+  <div id="root"></div>
+  <script>
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    
+    window.addEventListener('mousemove', (e) => {
+      dot.style.left = e.clientX + 'px';
+      dot.style.top = e.clientY + 'px';
+      
+      // Delay ring slightly
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top = e.clientY + 'px';
+      }, 50);
+    });
+
+    // Cursor interactive states
+    document.addEventListener('mouseover', (e) => {
+      if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.closest('button')) {
+        ring.style.width = '60px';
+        ring.style.height = '60px';
+        ring.style.borderColor = 'rgba(255, 255, 255, 0.8)';
+      }
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.closest('button')) {
+        ring.style.width = '40px';
+        ring.style.height = '40px';
+        ring.style.borderColor = 'rgba(102, 126, 234, 0.5)';
+      }
+    });
+  </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>

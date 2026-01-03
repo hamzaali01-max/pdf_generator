@@ -1,0 +1,5 @@
+{
+  "name": "Simple PDF Generator",
+  "description": "A clean, fast, and secure tool to create professional PDF documents instantly from text input, right in your browser.",
+  "requestFramePermissions": []
+}

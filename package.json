@@ -1,0 +1,29 @@
+{
+  "name": "simple-pdf-generator-fullstack",
+  "version": "1.0.0",
+  "description": "Fullstack PDF Generator with React frontend and serverless backend on Vercel",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=frontend",
+    "preview": "npm run preview --workspace=frontend",
+    "backend:dev": "npm run dev --workspace=backend",
+    "install-all": "npm install && npm install --workspace=frontend && npm install --workspace=backend"
+  },
+  "keywords": [
+    "pdf",
+    "generator",
+    "react",
+    "vercel",
+    "serverless"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": "18.x"
+  }
+}
